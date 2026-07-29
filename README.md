@@ -30,48 +30,38 @@ Filosofia **Crazy Style**: Interface Simples, Poucos Cliques, Informação Rápi
 
 ---
 
-## 🔐 Segurança (Zero Trust & Cyber Defense)
+## 🚀 Deploy na Vercel
+
+### Deploy Automático pelo Dashboard (Recomendado)
+
+1. Acesse **[https://vercel.com/new](https://vercel.com/new)**.
+2. Importe o repositório: `https://github.com/fidelespedro28-tech/Planilha-fly.git`.
+3. **Framework Preset**: Next.js (detectado automaticamente).
+4. Em **Environment Variables**, adicione:
+   - `NEXT_PUBLIC_SUPABASE_URL` = sua URL do Supabase
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = sua chave anônima do Supabase
+5. Clique em **Deploy**.
+
+---
+
+## 🔒 Segurança (Zero Trust & Cyber Defense)
 
 - Row Level Security (RLS) ativado em todas as tabelas Postgres (`owner_id = auth.uid()`).
 - Validação server-side via triggers PL/pgSQL para impedir valores financeiros negativos ou datas futuras em hábitos.
 - Sanitização contra XSS utilizando DOMPurify em renderizações JSONB.
-- Security Headers configurados no Next.js (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, HSTS).
+- Security Headers configurados no Next.js (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, CSP, HSTS).
 - Rastreamento e auditoria em `audit_logs`.
 
 ---
 
 ## 📦 Como Rodar o Projeto Localmente
 
-### 1. Clonar o Repositório
 ```bash
-git clone https://github.com/SEU_USUARIO/crazy-style-workspace.git
-cd crazy-style-workspace
-```
-
-### 2. Instalar as Dependências
-```bash
+git clone https://github.com/fidelespedro28-tech/Planilha-fly.git
+cd Planilha-fly
 npm install
-```
-
-### 3. Configurar Variáveis de Ambiente
-Crie o arquivo `.env.local` na raiz baseado no `.env.example`:
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-anon-key-aqui
-```
-
-### 4. Executar as Migrações no Supabase
-No SQL Editor do seu projeto Supabase, execute as migrações localizadas na pasta `supabase/migrations/` na seguinte ordem:
-1. `20260729_init_schema.sql`
-2. `20260729_v2_schema_enhancements.sql`
-3. `20260730_fix_rls_persistence.sql`
-4. `20260731_anticheat_hardening.sql`
-
-### 5. Iniciar o Servidor de Desenvolvimento
-```bash
 npm run dev
 ```
-Acesse `http://localhost:3000` no seu navegador.
 
 ---
 
