@@ -6,7 +6,7 @@ import { useNotionStore } from '@/lib/store/useNotionStore';
 import { RowActions } from '@/components/ui/RowActions';
 import { ConfirmDeleteModal } from '@/components/ui/ConfirmDeleteModal';
 import { toast } from 'sonner';
-import { Users, Plus, Calendar, Clock, Video, FileText, CheckCircle2, Edit3, X, Check } from 'lucide-react';
+import { Users, Plus, Calendar, Clock, CheckCircle2, Edit3, X, Check } from 'lucide-react';
 
 interface MeetingItem {
   id: string;
@@ -22,22 +22,22 @@ interface MeetingItem {
 const INITIAL_MEETINGS: MeetingItem[] = [
   {
     id: 'm1',
-    title: 'Alinhamento Semanal - Equipe Crazy Style',
+    title: 'Alinhamento Semanal: Equipe Crazy Style',
     date: new Date().toISOString().split('T')[0],
-    time: '14:00 - 15:00',
+    time: '14:00 às 15:00',
     participants: ['Copy', 'Dev Lead', 'UI Specialist'],
-    summary: 'Definição das metas de refatoração V2 e prioridades do mês.',
+    summary: 'Definição das metas de refatoração e prioridades do mês.',
     actionItems: ['Implementar CRUD com confirmação', 'Melhorar SEO e Performance'],
     status: 'concluida'
   },
   {
     id: 'm2',
-    title: 'Design Review - Loja Gamer Visual',
+    title: 'Design Review: Loja Gamer Visual',
     date: new Date().toISOString().split('T')[0],
-    time: '16:30 - 17:30',
+    time: '16:30 às 17:30',
     participants: ['Copy', 'Designer'],
-    summary: 'Aprovação de banners neon e assets da nova landing page gamer.',
-    actionItems: ['Ajustar contraste para WCAG 4.5:1', 'Exportar logos'],
+    summary: 'Aprovação de banners e artes da nova landing page gamer.',
+    actionItems: ['Ajustar contraste para WCAG 4.5:1', 'Exportar logos em alta resolução'],
     status: 'agendada'
   }
 ];
@@ -54,11 +54,11 @@ export function MeetingsView() {
 
   const handleCreateMeeting = async () => {
     const newPage = await addPage({
-      title: 'Ata de Reunião - ' + new Date().toLocaleDateString('pt-BR'),
+      title: 'Ata de Reunião: ' + new Date().toLocaleDateString('pt-BR'),
       icon: '🤝',
       type: 'meeting'
     });
-    toast.success('Ata de reunião criada!');
+    toast.success('Ata de reunião criada com sucesso!');
     router.push(`/page/${newPage.id}`);
   };
 
@@ -85,25 +85,25 @@ export function MeetingsView() {
 
     setMeetings(meetings.map((m) => (m.id === editingMeeting.id ? editingMeeting : m)));
     setEditingMeeting(null);
-    toast.success('Reunião atualizada com sucesso!');
+    toast.success('Reunião atualizada!');
   };
 
   return (
     <div className="space-y-4">
-      {/* Banner */}
-      <div className="p-4 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl text-white flex items-center justify-between shadow-notion">
+      {/* Header Banner */}
+      <div className="p-4 bg-zinc-900 text-white dark:bg-zinc-800 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-notion border border-zinc-800">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <Users size={22} /> Central de Reuniões & Atas Rápidas (CRUD V2)
+            <Users size={20} className="text-purple-400" /> Central de Reuniões e Atas
           </h1>
-          <p className="text-xs opacity-90 mt-0.5">
-            Crie atas de reunião pré-estruturadas em 1-clique. Edite e gerencie o status das reuniões.
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Crie atas de reunião estruturadas em 1 clique e acompanhe o status dos encaminhamentos.
           </p>
         </div>
 
         <button
           onClick={handleCreateMeeting}
-          className="px-4 py-2 bg-white text-purple-700 font-extrabold text-xs rounded-lg shadow hover:bg-zinc-100 transition-colors flex items-center gap-1"
+          className="w-full sm:w-auto px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <Plus size={16} /> Nova Ata de Reunião
         </button>
@@ -166,13 +166,13 @@ export function MeetingsView() {
 
       {/* EDIT MODAL */}
       {editingMeeting && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-purple-50 dark:bg-purple-950/30">
-              <div className="font-bold text-xs flex items-center gap-1.5 text-purple-700 dark:text-purple-300">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-zinc-900 text-white">
+              <div className="font-bold text-xs flex items-center gap-1.5 text-purple-400">
                 <Edit3 size={14} /> Editar Reunião
               </div>
-              <button onClick={() => setEditingMeeting(null)} className="p-1 text-notion-muted hover:text-black">
+              <button onClick={() => setEditingMeeting(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -184,7 +184,7 @@ export function MeetingsView() {
                   type="text"
                   value={editingMeeting.title}
                   onChange={(e) => setEditingMeeting({ ...editingMeeting, title: e.target.value })}
-                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold"
+                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
                   required
                 />
               </div>
@@ -196,7 +196,7 @@ export function MeetingsView() {
                     type="date"
                     value={editingMeeting.date}
                     onChange={(e) => setEditingMeeting({ ...editingMeeting, date: e.target.value })}
-                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none"
+                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
                   />
                 </div>
 
@@ -206,17 +206,17 @@ export function MeetingsView() {
                     type="text"
                     value={editingMeeting.time}
                     onChange={(e) => setEditingMeeting({ ...editingMeeting, time: e.target.value })}
-                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none"
+                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Resumo / Pauta</label>
+                <label className="font-bold uppercase text-notion-muted text-[10px]">Resumo e Pauta</label>
                 <textarea
                   value={editingMeeting.summary}
                   onChange={(e) => setEditingMeeting({ ...editingMeeting, summary: e.target.value })}
-                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none resize-none"
+                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none resize-none min-h-[60px]"
                   rows={2}
                 />
               </div>
@@ -226,11 +226,11 @@ export function MeetingsView() {
                 <select
                   value={editingMeeting.status}
                   onChange={(e) => setEditingMeeting({ ...editingMeeting, status: e.target.value as any })}
-                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold"
+                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
                 >
-                  <option value="agendada">📅 Agendada</option>
-                  <option value="em_andamento">⏳ Em Andamento</option>
-                  <option value="concluida">✅ Concluída</option>
+                  <option value="agendada">Agendada</option>
+                  <option value="em_andamento">Em Andamento</option>
+                  <option value="concluida">Concluída</option>
                 </select>
               </div>
 
@@ -238,13 +238,13 @@ export function MeetingsView() {
                 <button
                   type="button"
                   onClick={() => setEditingMeeting(null)}
-                  className="px-3 py-1.5 rounded-lg border border-notion-border text-xs"
+                  className="px-3 py-1.5 rounded-lg border border-notion-border text-xs min-h-[44px]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors flex items-center gap-1"
+                  className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors flex items-center gap-1 min-h-[44px]"
                 >
                   <Check size={14} /> Salvar Alterações
                 </button>

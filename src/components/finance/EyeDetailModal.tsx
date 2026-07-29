@@ -16,15 +16,15 @@ export function EyeDetailModal() {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-lg rounded-xl shadow-modal overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
-        {/* Header with Eye Icon Banner */}
-        <div className="p-4 bg-gradient-to-r from-cyan-600 to-blue-600 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2 font-bold text-sm">
-            <Eye size={20} className="animate-pulse" /> Visualização Rápida (Crazy Style 👁️)
+      <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-lg rounded-xl shadow-modal overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+        {/* Header Banner */}
+        <div className="p-3.5 bg-zinc-900 text-white dark:bg-zinc-800 flex items-center justify-between border-b border-zinc-800">
+          <div className="flex items-center gap-2 font-bold text-xs">
+            <Eye size={18} className="text-amber-400" /> Visualização Rápida de Detalhes
           </div>
           <button
             onClick={closeEyeModal}
-            className="p-1 rounded hover:bg-white/20 text-white transition-colors"
+            className="p-1.5 rounded hover:bg-white/20 text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
           >
             <X size={18} />
           </button>
@@ -89,7 +89,7 @@ export function EyeDetailModal() {
             <div className="p-2.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg flex items-center gap-2">
               <FileText size={14} className="text-indigo-500" />
               <div>
-                <div className="text-[10px] text-notion-muted">Cliente / Origem</div>
+                <div className="text-[10px] text-notion-muted">Cliente ou Origem</div>
                 <div className="font-semibold">{Cliente || 'Interno'}</div>
               </div>
             </div>
@@ -99,12 +99,12 @@ export function EyeDetailModal() {
           {Comprovante && (
             <div className="border-t border-notion-border dark:border-zinc-800 pt-3">
               <div className="text-xs font-bold text-notion-muted mb-2 flex items-center justify-between">
-                <span>Anexo / Comprovante</span>
+                <span>Anexo ou Comprovante</span>
                 <a
                   href={Comprovante}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-notion-accent hover:underline flex items-center gap-1 text-[11px]"
+                  className="text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 text-[11px]"
                 >
                   Abrir Original <ExternalLink size={12} />
                 </a>
@@ -124,9 +124,9 @@ export function EyeDetailModal() {
         <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border-t border-notion-border dark:border-zinc-800 flex justify-end">
           <button
             onClick={closeEyeModal}
-            className="px-4 py-1.5 rounded-lg bg-notion-text text-white dark:bg-white dark:text-black font-medium text-xs hover:opacity-90 transition-opacity"
+            className="px-4 py-2 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-black font-extrabold text-xs hover:opacity-90 transition-opacity min-h-[44px]"
           >
-            Fechar (ESC)
+            Fechar
           </button>
         </div>
       </div>

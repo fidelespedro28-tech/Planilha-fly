@@ -133,7 +133,7 @@ export default function AgendaView() {
         start_at: dropInfo.event.start.toISOString(),
         end_at: dropInfo.event.end.toISOString()
       });
-      toast.success('Horário do evento atualizado via drag-and-drop!');
+      toast.success('Horário do evento atualizado!');
     }
   };
 
@@ -142,26 +142,26 @@ export default function AgendaView() {
     title: e.title,
     start: e.start_at,
     end: e.end_at,
-    backgroundColor: '#2eaadc',
-    borderColor: '#0081b5'
+    backgroundColor: '#3b82f6',
+    borderColor: '#2563eb'
   }));
 
   return (
     <div className="space-y-4">
       {/* Top Banner */}
-      <div className="p-4 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl text-white flex items-center justify-between shadow-notion">
+      <div className="p-4 bg-zinc-900 text-white dark:bg-zinc-800 rounded-xl flex items-center justify-between shadow-notion border border-zinc-800">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <CalendarIcon size={22} /> Agenda Executiva & Calendário (Anti-Cheat V4)
+            <CalendarIcon size={20} className="text-blue-400" /> Agenda e Calendário Global
           </h1>
-          <p className="text-xs opacity-90 mt-0.5">
-            Clique em qualquer dia/evento para editar. O servidor garante validações de horários.
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Clique em qualquer dia ou evento para editar a pauta e organizar compromissos.
           </p>
         </div>
 
         <button
           onClick={handleOpenNew}
-          className="px-4 py-2 bg-white text-blue-700 font-extrabold text-xs rounded-lg shadow hover:bg-zinc-100 transition-colors flex items-center gap-1 min-h-[44px]"
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-lg transition-colors flex items-center gap-1 min-h-[44px]"
         >
           <Plus size={16} /> Novo Evento
         </button>
@@ -191,11 +191,11 @@ export default function AgendaView() {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-blue-50 dark:bg-blue-950/30">
-              <div className="font-bold text-xs flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
+            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-zinc-900 text-white">
+              <div className="font-bold text-xs flex items-center gap-1.5 text-blue-400">
                 <CalendarIcon size={14} /> {selectedEvent ? 'Editar Evento' : 'Novo Evento'}
               </div>
-              <button onClick={() => setIsModalOpen(false)} className="p-1.5 text-notion-muted hover:text-black min-h-[44px] min-w-[44px]">
+              <button onClick={() => setIsModalOpen(false)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -238,23 +238,23 @@ export default function AgendaView() {
               </div>
 
               <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Local / Link</label>
+                <label className="font-bold uppercase text-notion-muted text-[10px]">Local ou Link</label>
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="ex: Google Meet ou Sala 2"
+                  placeholder="ex: Google Meet ou Escritório"
                   className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
                 />
               </div>
 
               <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Descrição / Pauta</label>
+                <label className="font-bold uppercase text-notion-muted text-[10px]">Descrição e Pauta</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Detalhes adicionais..."
-                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none resize-none"
+                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none resize-none min-h-[60px]"
                   rows={3}
                 />
               </div>

@@ -4,7 +4,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotionStore } from '@/lib/store/useNotionStore';
 import { BlockEditor } from '@/components/editor/BlockEditor';
-import { BookOpen, Calendar, DollarSign, Users, Target } from 'lucide-react';
+import { BookOpen, Calendar, DollarSign, Users, Target, Sparkles, Eye } from 'lucide-react';
 
 export default function DashboardHomePage() {
   const router = useRouter();
@@ -13,62 +13,69 @@ export default function DashboardHomePage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Page Title & Icon Header */}
+      {/* Page Header */}
       <div className="space-y-2 border-b border-notion-border dark:border-zinc-800 pb-4">
-        <div className="text-4xl select-none">{welcomePage?.icon || '👋'}</div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-notion-text dark:text-notion-textDark">
-          {welcomePage?.title || '🚀 Comece Aqui (V2 Refatorado)'}
-        </h1>
+        <div className="flex items-center gap-2">
+          <span className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+            <Sparkles size={20} />
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-notion-text dark:text-notion-textDark">
+            {welcomePage?.title || 'Central de Operações Crazy Style'}
+          </h1>
+        </div>
         <p className="text-xs text-notion-muted">
-          Ambiente pessoal configurado sob a filosofia Crazy Style: velocidade máxima, CRUD 100% completo, sem lentidão e sem burocracia.
+          Visão unificada do seu fluxo de trabalho: acesse finanças, reuniões, anotações e rotinas sem cliques desnecessários.
         </p>
       </div>
 
       {/* 1-Click Module Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
         <button
           onClick={() => router.push('/notas')}
-          className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-xl text-left hover:scale-[1.02] transition-transform"
+          className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl text-left hover:border-amber-500 transition-colors shadow-xs group"
         >
-          <BookOpen size={20} className="text-amber-600 dark:text-amber-400 mb-1" />
-          <div className="font-bold text-xs text-amber-900 dark:text-amber-200">Central Anotações</div>
-          <div className="text-[10px] text-amber-700 dark:text-amber-400">Notas ricas com propriedades</div>
+          <BookOpen size={18} className="text-amber-500 mb-2 group-hover:scale-110 transition-transform" />
+          <div className="font-bold text-xs text-notion-text dark:text-notion-textDark">Anotações</div>
+          <div className="text-[10px] text-notion-muted">Central com propriedades</div>
         </button>
 
         <button
           onClick={() => router.push('/financeiro')}
-          className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40 rounded-xl text-left hover:scale-[1.02] transition-transform"
+          className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl text-left hover:border-emerald-500 transition-colors shadow-xs group"
         >
-          <DollarSign size={20} className="text-emerald-600 dark:text-emerald-400 mb-1" />
-          <div className="font-bold text-xs text-emerald-900 dark:text-emerald-200">Financeiro (Olho 👁️)</div>
-          <div className="text-[10px] text-emerald-700 dark:text-emerald-400">Ver detalhes em 1 clique</div>
+          <div className="flex items-center gap-1 mb-2">
+            <DollarSign size={18} className="text-emerald-500 group-hover:scale-110 transition-transform" />
+            <Eye size={12} className="text-amber-500" />
+          </div>
+          <div className="font-bold text-xs text-notion-text dark:text-notion-textDark">Financeiro</div>
+          <div className="text-[10px] text-notion-muted">Previsão em 1 clique</div>
         </button>
 
         <button
           onClick={() => router.push('/agenda')}
-          className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 rounded-xl text-left hover:scale-[1.02] transition-transform"
+          className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl text-left hover:border-blue-500 transition-colors shadow-xs group"
         >
-          <Calendar size={20} className="text-blue-600 dark:text-blue-400 mb-1" />
-          <div className="font-bold text-xs text-blue-900 dark:text-blue-200">Agenda & Calendário</div>
-          <div className="text-[10px] text-blue-700 dark:text-blue-400">Editar e arrastar eventos</div>
+          <Calendar size={18} className="text-blue-500 mb-2 group-hover:scale-110 transition-transform" />
+          <div className="font-bold text-xs text-notion-text dark:text-notion-textDark">Agenda</div>
+          <div className="text-[10px] text-notion-muted">Calendário e eventos</div>
         </button>
 
         <button
           onClick={() => router.push('/reunioes')}
-          className="p-3 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/40 rounded-xl text-left hover:scale-[1.02] transition-transform"
+          className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl text-left hover:border-purple-500 transition-colors shadow-xs group"
         >
-          <Users size={20} className="text-purple-600 dark:text-purple-400 mb-1" />
-          <div className="font-bold text-xs text-purple-900 dark:text-purple-200">Nova Reunião Agora</div>
-          <div className="text-[10px] text-purple-700 dark:text-purple-400">Automação de ata rápida</div>
+          <Users size={18} className="text-purple-500 mb-2 group-hover:scale-110 transition-transform" />
+          <div className="font-bold text-xs text-notion-text dark:text-notion-textDark">Reuniões</div>
+          <div className="text-[10px] text-notion-muted">Atas e pautas rápidas</div>
         </button>
 
         <button
           onClick={() => router.push('/rotinas')}
-          className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 rounded-xl text-left hover:scale-[1.02] transition-transform"
+          className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl text-left hover:border-rose-500 transition-colors shadow-xs group"
         >
-          <Target size={20} className="text-rose-600 dark:text-rose-400 mb-1" />
-          <div className="font-bold text-xs text-rose-900 dark:text-rose-200">Rotinas & Hábitos</div>
-          <div className="text-[10px] text-rose-700 dark:text-rose-400">Grid de streaks diário</div>
+          <Target size={18} className="text-rose-500 mb-2 group-hover:scale-110 transition-transform" />
+          <div className="font-bold text-xs text-notion-text dark:text-notion-textDark">Hábitos</div>
+          <div className="text-[10px] text-notion-muted">Rotinas e streaks</div>
         </button>
       </div>
 

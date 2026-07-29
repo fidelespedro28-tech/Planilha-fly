@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { useNotionStore } from '@/lib/store/useNotionStore';
 import { ConfirmDeleteModal } from '@/components/ui/ConfirmDeleteModal';
 import { toast } from 'sonner';
-import { Trash2, RotateCcw, XCircle, AlertCircle } from 'lucide-react';
-import { Page } from '@/types';
+import { Trash2, RotateCcw, XCircle } from 'lucide-react';
 
 export default function TrashPage() {
   // Optimized Shallow Selectors
@@ -31,18 +30,18 @@ export default function TrashPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* Header Banner */}
-      <div className="p-4 bg-gradient-to-r from-zinc-700 to-zinc-900 rounded-xl text-white flex items-center justify-between shadow-notion">
+      <div className="p-4 bg-zinc-900 text-white dark:bg-zinc-800 rounded-xl flex items-center justify-between shadow-notion border border-zinc-800">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <Trash2 size={22} /> Lixeira do Workspace (Safe Restore & Delete)
+            <Trash2 size={20} className="text-rose-400" /> Lixeira do Workspace
           </h1>
-          <p className="text-xs opacity-90 mt-0.5">
+          <p className="text-xs text-zinc-400 mt-0.5">
             Itens nesta lista podem ser restaurados a qualquer momento ou apagados permanentemente.
           </p>
         </div>
 
-        <span className="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-bold">
-          {trashedPages.length} item(s) na lixeira
+        <span className="px-3 py-1 bg-zinc-800 text-zinc-300 border border-zinc-700 rounded-full text-xs font-bold">
+          {trashedPages.length} item(s)
         </span>
       </div>
 
@@ -60,7 +59,7 @@ export default function TrashPage() {
           {trashedPages.map((page) => (
             <div
               key={page.id}
-              className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl flex items-center justify-between shadow-xs hover:border-zinc-400 transition-colors"
+              className="p-3 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs hover:border-zinc-400 transition-colors"
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-xl select-none">{page.icon || '📄'}</span>
@@ -74,7 +73,7 @@ export default function TrashPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                 <button
                   onClick={() => handleRestore(page.id)}
                   className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 font-bold text-xs flex items-center gap-1 border border-emerald-200 dark:border-emerald-900 hover:bg-emerald-100 transition-colors min-h-[44px]"
@@ -98,7 +97,7 @@ export default function TrashPage() {
       <ConfirmDeleteModal
         isOpen={!!permanentDeletingId}
         title="Excluir este item permanentemente?"
-        description="Esta ação removerá completamente o registro do banco de dados e NÃO poderá ser desfeita."
+        description="Esta ação removerá completamente o registro do banco de dados e não poderá ser desfeita."
         onConfirm={handleConfirmPermanentDelete}
         onCancel={() => setPermanentDeletingId(null)}
       />

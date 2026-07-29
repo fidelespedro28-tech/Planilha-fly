@@ -77,8 +77,8 @@ interface NotionStoreState {
 const DEFAULT_INITIAL_PAGES: Page[] = [
   {
     id: 'welcome-page',
-    title: '🚀 Comece Aqui (Central Crazy Style)',
-    icon: '👋',
+    title: 'Central de Operações Crazy Style',
+    icon: '🚀',
     type: 'doc',
     is_favorite: true,
     is_trashed: false,
@@ -96,7 +96,7 @@ const DEFAULT_INITIAL_PAGES: Page[] = [
   },
   {
     id: 'agenda-page',
-    title: '📅 Minha Agenda & Reuniões',
+    title: 'Minha Agenda e Calendário',
     icon: '📅',
     type: 'doc',
     is_favorite: true,
@@ -107,7 +107,7 @@ const DEFAULT_INITIAL_PAGES: Page[] = [
   },
   {
     id: 'finance-page',
-    title: '💰 Controle Financeiro Mensal',
+    title: 'Controle Financeiro Mensal',
     icon: '💵',
     type: 'finance',
     is_favorite: true,
@@ -118,7 +118,7 @@ const DEFAULT_INITIAL_PAGES: Page[] = [
   },
   {
     id: 'reunioes-page',
-    title: '🤝 Central de Reuniões Rápidas',
+    title: 'Central de Reuniões',
     icon: '🤝',
     type: 'meeting',
     is_favorite: false,
@@ -129,7 +129,7 @@ const DEFAULT_INITIAL_PAGES: Page[] = [
   },
   {
     id: 'rotinas-page',
-    title: '🎯 Rotinas & Hábitos Diários',
+    title: 'Rotinas e Hábitos Diários',
     icon: '🎯',
     type: 'habits',
     is_favorite: false,

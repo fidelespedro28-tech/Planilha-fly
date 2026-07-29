@@ -20,7 +20,7 @@ interface HabitItem {
 const INITIAL_HABITS: HabitItem[] = [
   {
     id: 'h1',
-    name: 'Revisão Financeira Diária (Crazy Style)',
+    name: 'Revisão Financeira Diária',
     icon: '💵',
     streak: 12,
     completedDays: {
@@ -31,7 +31,7 @@ const INITIAL_HABITS: HabitItem[] = [
   },
   {
     id: 'h2',
-    name: 'Alinhamento de Equipe / Metas',
+    name: 'Alinhamento de Equipe e Metas',
     icon: '🎯',
     streak: 8,
     completedDays: {
@@ -41,7 +41,7 @@ const INITIAL_HABITS: HabitItem[] = [
   },
   {
     id: 'h3',
-    name: 'Postagem / Arte Loja Gamer',
+    name: 'Postagem e Arte Loja Gamer',
     icon: '🎮',
     streak: 5,
     completedDays: {
@@ -84,7 +84,7 @@ export function HabitsTracker() {
         return { ...h, completedDays: newCompleted, streak: newStreak };
       })
     );
-    toast.success('Progresso do hábito validado!');
+    toast.success('Progresso do hábito atualizado!');
   };
 
   const handleAddHabit = (e: React.FormEvent) => {
@@ -148,18 +148,18 @@ export function HabitsTracker() {
   return (
     <div className="space-y-4">
       {/* Banner */}
-      <div className="p-4 bg-gradient-to-r from-rose-600 to-amber-600 rounded-xl text-white flex items-center justify-between shadow-notion">
+      <div className="p-4 bg-zinc-900 text-white dark:bg-zinc-800 rounded-xl flex items-center justify-between shadow-notion border border-zinc-800">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <Target size={22} /> Rotinas & Tracker de Hábitos (Anti-Cheat V4)
+            <Target size={20} className="text-rose-400" /> Rotinas e Tracker de Hábitos
           </h1>
-          <p className="text-xs opacity-90 mt-0.5">
-            Clique nos dias para marcar/desmarcar. Datas futuras são bloqueadas pelo servidor.
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Clique nos dias para marcar ou desmarcar a rotina concluída.
           </p>
         </div>
 
-        <span className="hidden sm:flex items-center gap-1 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold">
-          <ShieldCheck size={14} /> Trava de Data Ativa
+        <span className="hidden sm:flex items-center gap-1 px-3 py-1 bg-zinc-800 text-zinc-300 border border-zinc-700 rounded-full text-xs font-bold">
+          <ShieldCheck size={14} className="text-emerald-400" /> Trava de Data Ativa
         </span>
       </div>
 
@@ -169,7 +169,7 @@ export function HabitsTracker() {
           type="text"
           value={newHabitName}
           onChange={(e) => setNewHabitName(e.target.value)}
-          placeholder="Nome do novo hábito / rotina..."
+          placeholder="Nome do hábito ou rotina..."
           className="flex-1 px-3 py-2 bg-white dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg text-xs outline-none min-h-[44px]"
         />
         <button
@@ -239,13 +239,13 @@ export function HabitsTracker() {
 
       {/* EDIT MODAL */}
       {editingHabit && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-md rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-rose-50 dark:bg-rose-950/30">
-              <div className="font-bold text-xs flex items-center gap-1.5 text-rose-700 dark:text-rose-300">
+            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-zinc-900 text-white">
+              <div className="font-bold text-xs flex items-center gap-1.5 text-rose-400">
                 <Edit3 size={14} /> Editar Hábito
               </div>
-              <button onClick={() => setEditingHabit(null)} className="p-1.5 text-notion-muted hover:text-black min-h-[44px] min-w-[44px]">
+              <button onClick={() => setEditingHabit(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -263,7 +263,7 @@ export function HabitsTracker() {
               </div>
 
               <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Ícone (Emoji)</label>
+                <label className="font-bold uppercase text-notion-muted text-[10px]">Ícone</label>
                 <input
                   type="text"
                   value={editingHabit.icon}

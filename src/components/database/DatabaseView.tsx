@@ -11,14 +11,9 @@ import { toast } from 'sonner';
 import {
   Plus,
   Search,
-  Filter,
-  DollarSign,
   TrendingUp,
   TrendingDown,
-  Calendar,
-  Tag,
   Eye,
-  CheckCircle2,
   X,
   Edit3,
   ShieldCheck,
@@ -113,7 +108,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
 
       setNewDesc('');
       setNewValor('');
-      toast.success('Lançamento registrado com segurança!');
+      toast.success('Lançamento registrado com sucesso!');
     } catch (err) {
       logger.error('Erro ao salvar lançamento:', err);
     } finally {
@@ -171,7 +166,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
       {/* Financial Summary Cards */}
       {isFinance && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40 rounded-xl space-y-1">
+          <div className="p-3.5 bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-900/40 rounded-xl space-y-1 shadow-xs">
             <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
               <span>Total Entradas</span>
               <TrendingUp size={14} />
@@ -181,7 +176,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             </div>
           </div>
 
-          <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 rounded-xl space-y-1">
+          <div className="p-3.5 bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-900/40 rounded-xl space-y-1 shadow-xs">
             <div className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center justify-between">
               <span>Total Saídas</span>
               <TrendingDown size={14} />
@@ -191,7 +186,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             </div>
           </div>
 
-          <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 rounded-xl space-y-1">
+          <div className="p-3.5 bg-white dark:bg-zinc-900 border border-blue-200 dark:border-blue-900/40 rounded-xl space-y-1 shadow-xs">
             <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center justify-between">
               <span>Saldo Líquido</span>
               <ShieldCheck size={14} />
@@ -217,7 +212,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             <Plus size={14} className="text-emerald-500" /> Novo Lançamento Rápido
           </span>
           <span className="text-[10px] text-notion-muted flex items-center gap-1">
-            <ShieldCheck size={12} className="text-emerald-500" /> Validado com Anti-Cheat
+            <ShieldCheck size={12} className="text-emerald-500" /> Validação Ativa
           </span>
         </div>
 
@@ -237,7 +232,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             min="0.01"
             value={newValor}
             onChange={(e) => setNewValor(e.target.value)}
-            placeholder="Valor R$ (ex: 150.00)"
+            placeholder="Valor R$"
             className="px-3 py-2 bg-white dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-medium min-h-[44px]"
             required
           />
@@ -247,8 +242,8 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             onChange={(e) => setNewTipo(e.target.value as any)}
             className="px-3 py-2 bg-white dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
           >
-            <option value="Entrada">📥 Entrada (+)</option>
-            <option value="Saida">📤 Saída (-)</option>
+            <option value="Entrada">Entrada (+)</option>
+            <option value="Saida">Saída (-)</option>
           </select>
 
           <button
@@ -256,7 +251,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
             disabled={isSaving}
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1 min-h-[44px] disabled:opacity-50"
           >
-            <Plus size={16} /> Registar
+            <Plus size={16} /> Registrar
           </button>
         </div>
       </form>
@@ -278,7 +273,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
         </div>
 
         <div className="relative">
-          <Search size={14} className="absolute left-2.5 top-3 text-notion-muted" />
+          <Search size={14} className="absolute left-3 top-3 text-notion-muted" />
           <input
             type="text"
             value={searchTerm}
@@ -299,7 +294,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
               <th className="p-3">Valor (R$)</th>
               <th className="p-3">Categoria</th>
               <th className="p-3">Data</th>
-              <th className="p-3 text-right">Ações (Olho 👁️)</th>
+              <th className="p-3 text-right">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-notion-border dark:divide-zinc-800 bg-white dark:bg-zinc-900">
@@ -317,7 +312,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
                     <button
                       onClick={() => openEyeModal(p)}
                       className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-amber-500"
-                      title="Ver Comprovante (Olho 👁️)"
+                      title="Ver Detalhes"
                     >
                       <Eye size={15} />
                     </button>
@@ -381,7 +376,7 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
                     onClick={() => openEyeModal(p)}
                     className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center gap-1 min-h-[44px] min-w-[44px]"
                   >
-                    <Eye size={16} /> 👁️
+                    <Eye size={16} />
                   </button>
                   <div>
                     <h4 className="font-bold text-xs text-notion-text dark:text-notion-textDark">{p.Descricao}</h4>
@@ -426,11 +421,11 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
       {editingRow && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-md rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/30">
-              <div className="font-bold text-xs flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+            <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-zinc-900 text-white">
+              <div className="font-bold text-xs flex items-center gap-1.5 text-emerald-400">
                 <Edit3 size={14} /> Editar Lançamento Financeiro
               </div>
-              <button onClick={() => setEditingRow(null)} className="p-1.5 text-notion-muted hover:text-black min-h-[44px] min-w-[44px]">
+              <button onClick={() => setEditingRow(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -482,8 +477,8 @@ export function DatabaseView({ title = 'Tabela de Dados', isFinance = true }: Da
                   }
                   className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
                 >
-                  <option value="Entrada">📥 Entrada (+)</option>
-                  <option value="Saida">📤 Saída (-)</option>
+                  <option value="Entrada">Entrada (+)</option>
+                  <option value="Saida">Saída (-)</option>
                 </select>
               </div>
 

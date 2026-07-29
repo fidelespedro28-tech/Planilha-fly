@@ -13,7 +13,6 @@ import {
   LayoutGrid,
   List as ListIcon,
   Eye,
-  Star,
   Clock,
   X
 } from 'lucide-react';
@@ -56,11 +55,11 @@ export default function NotasPage() {
 
   const handleCreateNewNote = async () => {
     const newPage = await addPage({
-      title: 'Nova Nota Executiva',
+      title: 'Nova Anotação',
       icon: '📝',
       type: 'doc'
     });
-    toast.success('Nova nota criada!');
+    toast.success('Nova anotação criada!');
     router.push(`/page/${newPage.id}`);
   };
 
@@ -70,7 +69,7 @@ export default function NotasPage() {
       icon: page.icon,
       type: page.type
     });
-    toast.success('Nota duplicada!');
+    toast.success('Anotação duplicada!');
     router.push(`/page/${newPage.id}`);
   };
 
@@ -78,46 +77,46 @@ export default function NotasPage() {
     if (!deletingPageId) return;
     await deletePage(deletingPageId);
     setDeletingPageId(null);
-    toast.success('Nota movida para a Lixeira!');
+    toast.success('Anotação movida para a Lixeira!');
   };
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="p-4 bg-gradient-to-r from-amber-600 to-orange-600 rounded-xl text-white flex items-center justify-between shadow-notion">
+      {/* Header */}
+      <div className="p-4 bg-zinc-900 text-white dark:bg-zinc-800/90 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-zinc-800">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <BookOpen size={22} /> Central de Anotações Executivas (Notion Premium)
+            <BookOpen size={20} className="text-amber-400" /> Central de Anotações
           </h1>
-          <p className="text-xs opacity-90 mt-0.5">
-            Organize suas notas por status, prioridades e tags. Visualização rápida 👁️ sem sair da tela.
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Gerencie documentos, pautas e notas estratégicas com filtros por status e visualização em 1 clique.
           </p>
         </div>
 
         <button
           onClick={handleCreateNewNote}
-          className="px-4 py-2 bg-white text-amber-700 font-extrabold text-xs rounded-lg shadow hover:bg-zinc-100 transition-colors flex items-center gap-1.5"
+          className="w-full sm:w-auto px-4 py-2 bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
         >
-          <Plus size={16} /> Nova Nota
+          <Plus size={16} /> Nova Anotação
         </button>
       </div>
 
       {/* Filters & View Switcher */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-notion-border dark:border-zinc-800 pb-3">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-notion-border dark:border-zinc-800 pb-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg">
             <button
               onClick={() => setActiveView('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded font-medium transition-colors ${
-                activeView === 'grid' ? 'bg-white dark:bg-zinc-900 shadow-xs text-notion-text dark:text-white' : 'text-notion-muted'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded font-medium transition-colors min-h-[36px] ${
+                activeView === 'grid' ? 'bg-white dark:bg-zinc-900 shadow-xs text-notion-text dark:text-white font-bold' : 'text-notion-muted'
               }`}
             >
               <LayoutGrid size={14} /> Grade
             </button>
             <button
               onClick={() => setActiveView('table')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded font-medium transition-colors ${
-                activeView === 'table' ? 'bg-white dark:bg-zinc-900 shadow-xs text-notion-text dark:text-white' : 'text-notion-muted'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded font-medium transition-colors min-h-[36px] ${
+                activeView === 'table' ? 'bg-white dark:bg-zinc-900 shadow-xs text-notion-text dark:text-white font-bold' : 'text-notion-muted'
               }`}
             >
               <ListIcon size={14} /> Tabela
@@ -127,7 +126,7 @@ export default function NotasPage() {
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-2.5 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-medium"
+            className="px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-medium min-h-[44px]"
           >
             <option value="todos">Todas Categorias</option>
             <option value="trabalho">💼 Trabalho</option>
@@ -138,13 +137,13 @@ export default function NotasPage() {
         </div>
 
         <div className="relative w-full sm:w-auto">
-          <Search size={14} className="absolute left-2.5 top-2 text-notion-muted" />
+          <Search size={14} className="absolute left-3 top-3.5 text-notion-muted" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Buscar nas anotações..."
-            className="w-full sm:w-48 pl-8 pr-3 py-1 text-xs bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none"
+            placeholder="Buscar anotação..."
+            className="w-full sm:w-56 pl-8 pr-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
           />
         </div>
       </div>
@@ -169,7 +168,7 @@ export default function NotasPage() {
                       onFavorite={() => toggleFavoritePage(page.id)}
                       isFavorite={page.is_favorite}
                       onDelete={() => setDeletingPageId(page.id)}
-                      deleteTitle="Mover nota para a Lixeira?"
+                      deleteTitle="Mover anotação para a Lixeira?"
                     />
                   </div>
                 </div>
@@ -201,7 +200,7 @@ export default function NotasPage() {
                 <th className="p-3">Título</th>
                 <th className="p-3">Tipo</th>
                 <th className="p-3">Última Edição</th>
-                <th className="p-3 text-right">Ações (CRUD Complete)</th>
+                <th className="p-3 text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-notion-border dark:divide-zinc-800 bg-white dark:bg-zinc-900">
@@ -225,7 +224,7 @@ export default function NotasPage() {
                       onFavorite={() => toggleFavoritePage(page.id)}
                       isFavorite={page.is_favorite}
                       onDelete={() => setDeletingPageId(page.id)}
-                      deleteTitle="Mover nota para a Lixeira?"
+                      deleteTitle="Mover anotação para a Lixeira?"
                     />
                   </td>
                 </tr>
@@ -235,15 +234,15 @@ export default function NotasPage() {
         </div>
       )}
 
-      {/* QUICK PEEK MODAL (Crazy Style 👁️) */}
+      {/* QUICK PEEK MODAL */}
       {peekPage && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-3 bg-amber-500 text-white flex items-center justify-between font-bold text-xs">
+          <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-3 bg-zinc-900 text-white flex items-center justify-between font-bold text-xs">
               <span className="flex items-center gap-1.5">
-                <Eye size={16} /> Previsão Rápida da Nota (👁️)
+                <Eye size={16} className="text-amber-400" /> Pré-visualização Rápida
               </span>
-              <button onClick={() => setPeekPage(null)} className="p-1 hover:bg-white/20 rounded">
+              <button onClick={() => setPeekPage(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -263,9 +262,9 @@ export default function NotasPage() {
                   setPeekPage(null);
                   router.push(`/page/${peekPage.id}`);
                 }}
-                className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-lg"
+                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs rounded-lg min-h-[44px]"
               >
-                Abrir Nota Completa
+                Abrir Documento Completo
               </button>
             </div>
           </div>
@@ -275,7 +274,7 @@ export default function NotasPage() {
       {/* CONFIRM DELETE MODAL */}
       <ConfirmDeleteModal
         isOpen={!!deletingPageId}
-        title="Mover nota para a Lixeira?"
+        title="Mover anotação para a Lixeira?"
         description="A nota deixará de aparecer na sua listagem mas poderá ser restaurada depois."
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeletingPageId(null)}

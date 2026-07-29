@@ -81,7 +81,7 @@ export function Sidebar() {
       {/* Mobile Backdrop */}
       {isSidebarOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/40 z-30 backdrop-blur-sm"
+          className="md:hidden fixed inset-0 bg-black/40 z-30 backdrop-blur-xs"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -95,10 +95,10 @@ export function Sidebar() {
         {/* Workspace Header */}
         <div className="h-12 px-3 flex items-center justify-between border-b border-notion-border dark:border-notion-borderDark">
           <div className="flex items-center gap-2 font-semibold text-sm truncate">
-            <span className="w-6 h-6 rounded bg-notion-text text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-bold">
-              N
+            <span className="w-6 h-6 rounded bg-zinc-900 text-white dark:bg-white dark:text-black flex items-center justify-center text-xs font-bold">
+              C
             </span>
-            <span className="truncate">Crazy Style Workspace</span>
+            <span className="truncate font-bold">Crazy Style Workspace</span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -118,7 +118,7 @@ export function Sidebar() {
           </div>
         </div>
 
-        {/* Quick Actions (1-Click Crazy Style) */}
+        {/* Quick Actions */}
         <div className="p-2 space-y-0.5 border-b border-notion-border dark:border-notion-borderDark">
           <button
             onClick={() => setCommandPaletteOpen(true)}
@@ -155,48 +155,48 @@ export function Sidebar() {
             onClick={() => handleCreatePage()}
             className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium text-notion-accent hover:bg-notion-hover dark:hover:bg-notion-hoverDark"
           >
-            <Plus size={14} /> + Nova Página
+            <Plus size={14} /> Nova Página
           </button>
         </div>
 
-        {/* Dedicated Fast Links */}
+        {/* Dedicated Modules */}
         <div className="px-2 py-2 border-b border-notion-border dark:border-notion-borderDark space-y-0.5">
           <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-notion-muted">
-            Módulos Rápidos
+            Módulos Principais
           </div>
           <Link
             href="/notas"
             className="flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-notion-hover dark:hover:bg-notion-hoverDark font-bold text-amber-600 dark:text-amber-400"
           >
-            <BookOpen size={14} /> Central Anotações
+            <BookOpen size={14} /> Anotações
           </Link>
           <Link
             href="/agenda"
             onClick={() => setActivePageId('agenda-page')}
             className="flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-notion-hover dark:hover:bg-notion-hoverDark"
           >
-            <Calendar size={14} className="text-blue-500" /> Agenda & Calendário
+            <Calendar size={14} className="text-blue-500" /> Agenda e Calendário
           </Link>
           <Link
             href="/financeiro"
             onClick={() => setActivePageId('finance-page')}
             className="flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-notion-hover dark:hover:bg-notion-hoverDark"
           >
-            <DollarSign size={14} className="text-emerald-500" /> Financeiro (Olho 👁️)
+            <DollarSign size={14} className="text-emerald-500" /> Financeiro
           </Link>
           <Link
             href="/reunioes"
             onClick={() => setActivePageId('reunioes-page')}
             className="flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-notion-hover dark:hover:bg-notion-hoverDark"
           >
-            <Users size={14} className="text-purple-500" /> Central Reuniões
+            <Users size={14} className="text-purple-500" /> Reuniões
           </Link>
           <Link
             href="/rotinas"
             onClick={() => setActivePageId('rotinas-page')}
             className="flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-notion-hover dark:hover:bg-notion-hoverDark"
           >
-            <Target size={14} className="text-rose-500" /> Rotinas & Hábitos
+            <Target size={14} className="text-rose-500" /> Rotinas e Hábitos
           </Link>
         </div>
 
