@@ -3,89 +3,72 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotionStore } from '@/lib/store/useNotionStore';
+import { persistService } from '@/lib/supabase/persistService';
 import { RowActions } from '@/components/ui/RowActions';
 import { ConfirmDeleteModal } from '@/components/ui/ConfirmDeleteModal';
 import { toast } from 'sonner';
 import { Users, Plus, Calendar, Clock, CheckCircle2, Edit3, X, Check } from 'lucide-react';
-
-interface MeetingItem {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  participants: string[];
-  summary: string;
-  actionItems: string[];
-  status: 'agendada' | 'em_andamento' | 'concluida';
-}
-
-const INITIAL_MEETINGS: MeetingItem[] = [
-  {
-    id: 'm1',
-    title: 'Alinhamento Semanal: Equipe Crazy Style',
-    date: new Date().toISOString().split('T')[0],
-    time: '14:00 às 15:00',
-    participants: ['Copy', 'Dev Lead', 'UI Specialist'],
-    summary: 'Definição das metas de refatoração e prioridades do mês.',
-    actionItems: ['Implementar CRUD com confirmação', 'Melhorar SEO e Performance'],
-    status: 'concluida'
-  },
-  {
-    id: 'm2',
-    title: 'Design Review: Loja Gamer Visual',
-    date: new Date().toISOString().split('T')[0],
-    time: '16:30 às 17:30',
-    participants: ['Copy', 'Designer'],
-    summary: 'Aprovação de banners e artes da nova landing page gamer.',
-    actionItems: ['Ajustar contraste para WCAG 4.5:1', 'Exportar logos em alta resolução'],
-    status: 'agendada'
-  }
-];
+import { EventItem } from '@/types';
 
 export function MeetingsView() {
   const router = useRouter();
 
-  // Optimized Shallow Selectors
+  // Store Selectors
+  const events = useNotionStore((s) => s.events);
+  const addEvent = useNotionStore((s) => s.addEvent);
+  const updateEvent = useNotionStore((s) => s.updateEvent);
+  const deleteEvent = useNotionStore((s) => s.deleteEvent);
   const addPage = useNotionStore((s) => s.addPage);
 
-  const [meetings, setMeetings] = useState<MeetingItem[]>(INITIAL_MEETINGS);
-  const [editingMeeting, setEditingMeeting] = useState<MeetingItem | null>(null);
+  const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleCreateMeeting = async () => {
+  // New Meeting Creation Page
+  const handleCreateMeetingPage = async () => {
     const newPage = await addPage({
       title: 'Ata de Reunião: ' + new Date().toLocaleDateString('pt-BR'),
       icon: '🤝',
       type: 'meeting'
     });
-    toast.success('Ata de reunião criada com sucesso!');
+    toast.success('Ata de reunião criada e salva!');
     router.push(`/page/${newPage.id}`);
   };
 
-  const handleDuplicate = (m: MeetingItem) => {
-    const dup: MeetingItem = {
-      ...m,
-      id: `m-${Date.now()}`,
-      title: `${m.title} (Cópia)`
-    };
-    setMeetings([...meetings, dup]);
-    toast.success('Reunião duplicada!');
+  // Duplicate Meeting
+  const handleDuplicate = async (evt: EventItem) => {
+    const newEvt = await addEvent({
+      title: `${evt.title} (Cópia)`,
+      start_at: evt.start_at,
+      end_at: evt.end_at,
+      description: evt.description,
+      location: evt.location
+    });
+    toast.success('Reunião duplicada no Supabase!');
   };
 
-  const handleConfirmDelete = () => {
+  // Delete Meeting (Hard Delete Persistido)
+  const handleConfirmDelete = async () => {
     if (!deletingId) return;
-    setMeetings(meetings.filter((m) => m.id !== deletingId));
+    await deleteEvent(deletingId);
     setDeletingId(null);
-    toast.success('Reunião excluída!');
+    toast.success('Reunião apagada permanentemente do banco de dados!');
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  // Save Edit Meeting
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingMeeting) return;
+    if (!editingEvent) return;
 
-    setMeetings(meetings.map((m) => (m.id === editingMeeting.id ? editingMeeting : m)));
-    setEditingMeeting(null);
-    toast.success('Reunião atualizada!');
+    await updateEvent(editingEvent.id, {
+      title: editingEvent.title,
+      start_at: editingEvent.start_at,
+      end_at: editingEvent.end_at,
+      description: editingEvent.description,
+      location: editingEvent.location
+    });
+
+    setEditingEvent(null);
+    toast.success('Reunião atualizada no banco de dados!');
   };
 
   return (
@@ -97,82 +80,83 @@ export function MeetingsView() {
             <Users size={20} className="text-purple-400" /> Central de Reuniões e Atas
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Crie atas de reunião estruturadas em 1 clique e acompanhe o status dos encaminhamentos.
+            Crie atas de reunião salvas no banco de dados. Alterações e exclusões persistem após F5 e em outros computadores.
           </p>
         </div>
 
         <button
-          onClick={handleCreateMeeting}
+          onClick={handleCreateMeetingPage}
           className="w-full sm:w-auto px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <Plus size={16} /> Nova Ata de Reunião
         </button>
       </div>
 
-      {/* Meeting Cards List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {meetings.map((meeting) => (
-          <div
-            key={meeting.id}
-            className="p-4 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl shadow-xs space-y-3 group"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <span
-                  className={`inline-block px-2 py-0.5 rounded-full font-bold text-[10px] uppercase mb-1 ${
-                    meeting.status === 'concluida'
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                      : 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
-                  }`}
-                >
-                  {meeting.status}
-                </span>
-                <h3 className="font-bold text-sm text-notion-text dark:text-notion-textDark">{meeting.title}</h3>
+      {/* Meeting Cards List from Supabase Events Store */}
+      {events.length === 0 ? (
+        <div className="py-16 border border-dashed border-notion-border dark:border-zinc-800 rounded-xl text-center space-y-2">
+          <Users size={24} className="mx-auto text-notion-muted" />
+          <h3 className="font-bold text-sm">Nenhuma reunião agendada</h3>
+          <p className="text-xs text-notion-muted">Clique acima para criar uma nova ata de reunião.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {events.map((evt) => (
+            <div
+              key={evt.id}
+              className="p-4 bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 rounded-xl shadow-xs space-y-3 group"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="inline-block px-2 py-0.5 rounded-full font-bold text-[10px] uppercase mb-1 bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                    Reunião / Compromisso
+                  </span>
+                  <h3 className="font-bold text-sm text-notion-text dark:text-notion-textDark">{evt.title}</h3>
+                </div>
+
+                <RowActions
+                  onEdit={() => setEditingEvent(evt)}
+                  onDuplicate={() => handleDuplicate(evt)}
+                  onDelete={() => setDeletingId(evt.id)}
+                  deleteTitle="Excluir esta reunião?"
+                />
               </div>
 
-              <RowActions
-                onEdit={() => setEditingMeeting(meeting)}
-                onDuplicate={() => handleDuplicate(meeting)}
-                onDelete={() => setDeletingId(meeting.id)}
-                deleteTitle="Excluir esta reunião?"
-              />
-            </div>
+              <div className="flex items-center gap-4 text-xs text-notion-muted">
+                <span className="flex items-center gap-1">
+                  <Calendar size={13} /> {new Date(evt.start_at).toLocaleDateString('pt-BR')}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock size={13} /> {new Date(evt.start_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
 
-            <div className="flex items-center gap-4 text-xs text-notion-muted">
-              <span className="flex items-center gap-1">
-                <Calendar size={13} /> {meeting.date}
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock size={13} /> {meeting.time}
-              </span>
-            </div>
+              {evt.description && (
+                <p className="text-xs text-notion-muted bg-zinc-50 dark:bg-zinc-800/50 p-2 rounded-lg border border-notion-border dark:border-zinc-800">
+                  {evt.description}
+                </p>
+              )}
 
-            <p className="text-xs text-notion-muted bg-zinc-50 dark:bg-zinc-800/50 p-2 rounded-lg border border-notion-border dark:border-zinc-800">
-              {meeting.summary}
-            </p>
-
-            <div className="space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-notion-muted">Encaminhamentos:</div>
-              {meeting.actionItems.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 text-xs">
-                  <CheckCircle2 size={13} className="text-purple-500" />
-                  <span>{item}</span>
+              {evt.location && (
+                <div className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 font-medium">
+                  <CheckCircle2 size={13} />
+                  <span>Local: {evt.location}</span>
                 </div>
-              ))}
+              )}
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* EDIT MODAL */}
-      {editingMeeting && (
+      {editingEvent && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 border border-notion-border dark:border-zinc-800 w-full max-w-[95vw] sm:max-w-lg rounded-xl shadow-modal overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-3 border-b border-notion-border dark:border-zinc-800 flex items-center justify-between bg-zinc-900 text-white">
               <div className="font-bold text-xs flex items-center gap-1.5 text-purple-400">
                 <Edit3 size={14} /> Editar Reunião
               </div>
-              <button onClick={() => setEditingMeeting(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
+              <button onClick={() => setEditingEvent(null)} className="p-1.5 hover:bg-white/20 rounded min-h-[44px] min-w-[44px]">
                 <X size={16} />
               </button>
             </div>
@@ -182,62 +166,27 @@ export function MeetingsView() {
                 <label className="font-bold uppercase text-notion-muted text-[10px]">Título da Reunião</label>
                 <input
                   type="text"
-                  value={editingMeeting.title}
-                  onChange={(e) => setEditingMeeting({ ...editingMeeting, title: e.target.value })}
+                  value={editingEvent.title}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
                   className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="font-bold uppercase text-notion-muted text-[10px]">Data</label>
-                  <input
-                    type="date"
-                    value={editingMeeting.date}
-                    onChange={(e) => setEditingMeeting({ ...editingMeeting, date: e.target.value })}
-                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-bold uppercase text-notion-muted text-[10px]">Horário</label>
-                  <input
-                    type="text"
-                    value={editingMeeting.time}
-                    onChange={(e) => setEditingMeeting({ ...editingMeeting, time: e.target.value })}
-                    className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none min-h-[44px]"
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Resumo e Pauta</label>
+                <label className="font-bold uppercase text-notion-muted text-[10px]">Descrição / Pauta</label>
                 <textarea
-                  value={editingMeeting.summary}
-                  onChange={(e) => setEditingMeeting({ ...editingMeeting, summary: e.target.value })}
+                  value={editingEvent.description || ''}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
                   className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none resize-none min-h-[60px]"
                   rows={2}
                 />
               </div>
 
-              <div>
-                <label className="font-bold uppercase text-notion-muted text-[10px]">Status</label>
-                <select
-                  value={editingMeeting.status}
-                  onChange={(e) => setEditingMeeting({ ...editingMeeting, status: e.target.value as any })}
-                  className="w-full mt-1 p-2 bg-zinc-50 dark:bg-zinc-800 border border-notion-border dark:border-zinc-700 rounded-lg outline-none font-bold min-h-[44px]"
-                >
-                  <option value="agendada">Agendada</option>
-                  <option value="em_andamento">Em Andamento</option>
-                  <option value="concluida">Concluída</option>
-                </select>
-              </div>
-
               <div className="pt-2 border-t border-notion-border flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setEditingMeeting(null)}
+                  onClick={() => setEditingEvent(null)}
                   className="px-3 py-1.5 rounded-lg border border-notion-border text-xs min-h-[44px]"
                 >
                   Cancelar
@@ -246,7 +195,7 @@ export function MeetingsView() {
                   type="submit"
                   className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors flex items-center gap-1 min-h-[44px]"
                 >
-                  <Check size={14} /> Salvar Alterações
+                  <Check size={14} /> Salvar no Banco
                 </button>
               </div>
             </form>
@@ -257,8 +206,8 @@ export function MeetingsView() {
       {/* CONFIRM DELETE MODAL */}
       <ConfirmDeleteModal
         isOpen={!!deletingId}
-        title="Excluir esta reunião?"
-        description="A pauta e o histórico desta reunião serão permanentemente apagados."
+        title="Excluir esta reunião permanentemente?"
+        description="A pauta e o registro desta reunião serão excluídos do banco de dados e não voltarão ao dar F5."
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeletingId(null)}
       />
