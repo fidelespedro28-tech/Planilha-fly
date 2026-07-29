@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { Page, Block, BlockType, DatabaseRow, EventItem, Habit, HabitLog } from '@/types';
 import { createClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 
 const LOCAL_STORAGE_KEY = 'crazy_style_notion_v2_store';
 
@@ -36,11 +38,12 @@ interface NotionStoreState {
   toggleTheme: () => void;
   setSearchQuery: (query: string) => void;
 
-  // Page CRUD (Async + Supabase + Fallback)
+  // Page CRUD (Safe Async + Rollback + Supabase)
   addPage: (page: Partial<Page>) => Promise<Page>;
   updatePage: (id: string, updates: Partial<Page>) => Promise<void>;
   deletePage: (id: string) => Promise<void>;
   restorePage: (id: string) => Promise<void>;
+  permanentDeletePage: (id: string) => Promise<void>;
   toggleFavoritePage: (id: string) => Promise<void>;
 
   // Block CRUD
@@ -143,21 +146,21 @@ const DEFAULT_INITIAL_BLOCKS: Record<string, Block[]> = {
       id: 'b1',
       page_id: 'welcome-page',
       type: 'h1' as BlockType,
-      content: { text: 'Notion Clone Executivo V2 - Persistência Supabase Ok' },
+      content: { text: 'Notion Clone Executivo V4 - Persistência Real e Safe Mode' },
       position: 1
     },
     {
       id: 'b2',
       page_id: 'welcome-page',
       type: 'paragraph' as BlockType,
-      content: { text: 'Tudo o que você editar ou criar agora é salvo automaticamente e permanece após F5.' },
+      content: { text: 'Tudo o que você editar ou excluir agora é sincronizado com o Supabase com rollback automático em caso de erro.' },
       position: 2
     },
     {
       id: 'b3',
       page_id: 'welcome-page',
       type: 'callout' as BlockType,
-      content: { text: '⚡ Dica: Pressione C em qualquer tela para nota rápida ou Ctrl+K para busca global.' },
+      content: { text: '⚡ Dica: Teste pressionar F5 após editar um título ou apagar uma nota.' },
       position: 3
     }
   ]
@@ -325,7 +328,7 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
   toggleTheme: () => set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
   setSearchQuery: (query) => set({ searchQuery: query }),
 
-  // PAGE CRUD (Optimistic + Supabase + LocalStorage Fallback)
+  // PAGE CRUD (Safe Async + Rollback + Supabase)
   addPage: async (pageData) => {
     const newPage: Page = {
       id: `page-${Date.now()}`,
@@ -372,7 +375,7 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('pages').insert({
+        const { error } = await supabase.from('pages').insert({
           id: newPage.id,
           title: newPage.title,
           icon: newPage.icon,
@@ -381,51 +384,86 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
           owner_id: user.id,
           content: newPage.content
         });
+        if (error) throw error;
       }
     } catch (err) {
-      console.error('Supabase page insert error (persisted in localStorage):', err);
+      console.error('Supabase page insert error (saved in localStorage):', err);
     }
 
     return newPage;
   },
 
+  // SAFE UPDATE PAGE (Com snapshot oldPages + rollback + owner_id)
   updatePage: async (id, updates) => {
+    const oldPages = get().pages;
+    const oldPage = oldPages.find((p) => p.id === id);
+    if (!oldPage) return;
+
+    // 1. Optimistic Update
     set((state) => {
       const nextPages = state.pages.map((p) => (p.id === id ? { ...p, ...updates, updated_at: new Date().toISOString() } : p));
       saveToLocalStorage({ ...state, pages: nextPages });
       return { pages: nextPages };
     });
 
+    // 2. Supabase Safe Update
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('pages').update(updates).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase
+          .from('pages')
+          .update({ ...updates, updated_at: new Date().toISOString() })
+          .eq('id', id)
+          .eq('owner_id', user.id);
+
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase update page error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-UPDATE] Erro ao atualizar página:', err);
+      // 3. Rollback em caso de erro no servidor
+      set({ pages: oldPages });
+      saveToLocalStorage({ pages: oldPages });
+      toast.error(`Erro ao salvar alteração: ${err.message || 'Tente novamente'}`);
     }
   },
 
+  // SAFE SOFT DELETE PAGE (is_trashed = true)
   deletePage: async (id) => {
+    const oldPages = get().pages;
+
+    // 1. Optimistic Soft Delete
     set((state) => {
       const nextPages = state.pages.map((p) => (p.id === id ? { ...p, is_trashed: true } : p));
       saveToLocalStorage({ ...state, pages: nextPages });
       return { pages: nextPages };
     });
 
+    // 2. Supabase Soft Delete
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('pages').update({ is_trashed: true }).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase
+          .from('pages')
+          .update({ is_trashed: true })
+          .eq('id', id)
+          .eq('owner_id', user.id);
+
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase delete page error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-DELETE] Erro ao mover para a lixeira:', err);
+      set({ pages: oldPages });
+      saveToLocalStorage({ pages: oldPages });
+      toast.error('Erro ao excluir página. Estado restaurado.');
     }
   },
 
+  // SAFE RESTORE PAGE
   restorePage: async (id) => {
+    const oldPages = get().pages;
+
     set((state) => {
       const nextPages = state.pages.map((p) => (p.id === id ? { ...p, is_trashed: false } : p));
       saveToLocalStorage({ ...state, pages: nextPages });
@@ -436,10 +474,44 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('pages').update({ is_trashed: false }).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase
+          .from('pages')
+          .update({ is_trashed: false })
+          .eq('id', id)
+          .eq('owner_id', user.id);
+
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase restore page error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-RESTORE] Erro ao restaurar página:', err);
+      set({ pages: oldPages });
+      saveToLocalStorage({ pages: oldPages });
+      toast.error('Erro ao restaurar página.');
+    }
+  },
+
+  // PERMANENT DELETE PAGE (Hard Delete da Lixeira)
+  permanentDeletePage: async (id) => {
+    const oldPages = get().pages;
+
+    set((state) => {
+      const nextPages = state.pages.filter((p) => p.id !== id);
+      saveToLocalStorage({ ...state, pages: nextPages });
+      return { pages: nextPages };
+    });
+
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error } = await supabase.from('pages').delete().eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
+      }
+    } catch (err: any) {
+      console.error('[SAFE-PERMANENT-DELETE] Erro ao excluir permanentemente:', err);
+      set({ pages: oldPages });
+      saveToLocalStorage({ pages: oldPages });
+      toast.error('Erro ao excluir permanentemente.');
     }
   },
 
@@ -447,6 +519,7 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
     const target = get().pages.find((p) => p.id === id);
     if (!target) return;
 
+    const oldPages = get().pages;
     const newFav = !target.is_favorite;
 
     set((state) => {
@@ -459,14 +532,22 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('pages').update({ is_favorite: newFav }).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase
+          .from('pages')
+          .update({ is_favorite: newFav })
+          .eq('id', id)
+          .eq('owner_id', user.id);
+
+        if (error) throw error;
       }
     } catch (err) {
       console.error('Supabase toggle favorite error:', err);
+      set({ pages: oldPages });
+      saveToLocalStorage({ pages: oldPages });
     }
   },
 
-  // BLOCK CRUD
+  // BLOCK CRUD (Safe Async + Rollback)
   setPageBlocks: (pageId, blocks) => {
     set((state) => {
       const nextBlocks = { ...state.blocks, [pageId]: blocks };
@@ -496,13 +577,14 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
 
     try {
       const supabase = createClient();
-      await supabase.from('blocks').insert({
+      const { error } = await supabase.from('blocks').insert({
         id: newBlock.id,
         page_id: pageId,
         type: newBlock.type,
         content: newBlock.content,
         position: newBlock.position
       });
+      if (error) throw error;
     } catch (err) {
       console.error('Supabase add block error:', err);
     }
@@ -511,6 +593,8 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
   },
 
   updateBlock: async (blockId, updates) => {
+    const oldBlocks = get().blocks;
+
     set((state) => {
       const nextBlocks = { ...state.blocks };
       for (const pId in nextBlocks) {
@@ -522,13 +606,18 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
 
     try {
       const supabase = createClient();
-      await supabase.from('blocks').update(updates).eq('id', blockId);
-    } catch (err) {
-      console.error('Supabase update block error:', err);
+      const { error } = await supabase.from('blocks').update(updates).eq('id', blockId);
+      if (error) throw error;
+    } catch (err: any) {
+      console.error('[SAFE-UPDATE-BLOCK] Erro:', err);
+      set({ blocks: oldBlocks });
+      saveToLocalStorage({ blocks: oldBlocks });
     }
   },
 
   deleteBlock: async (pageId, blockId) => {
+    const oldBlocks = get().blocks;
+
     set((state) => {
       const nextBlocks = {
         ...state.blocks,
@@ -540,13 +629,16 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
 
     try {
       const supabase = createClient();
-      await supabase.from('blocks').delete().eq('id', blockId);
-    } catch (err) {
-      console.error('Supabase delete block error:', err);
+      const { error } = await supabase.from('blocks').delete().eq('id', blockId);
+      if (error) throw error;
+    } catch (err: any) {
+      console.error('[SAFE-DELETE-BLOCK] Erro:', err);
+      set({ blocks: oldBlocks });
+      saveToLocalStorage({ blocks: oldBlocks });
     }
   },
 
-  // EVENT CRUD (Calendar - P0 Fix)
+  // EVENT CRUD (Calendar Safe Update & Delete)
   addEvent: async (eventData) => {
     const newEvt: EventItem = {
       id: `evt-${Date.now()}`,
@@ -567,7 +659,7 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('events').insert({
+        const { error } = await supabase.from('events').insert({
           id: newEvt.id,
           title: newEvt.title,
           start_at: newEvt.start_at,
@@ -576,6 +668,7 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
           location: newEvt.location,
           owner_id: user.id
         });
+        if (error) throw error;
       }
     } catch (err) {
       console.error('Supabase add event error:', err);
@@ -585,6 +678,8 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
   },
 
   updateEvent: async (id, updates) => {
+    const oldEvents = get().events;
+
     set((state) => {
       const nextEvents = state.events.map((e) => (e.id === id ? { ...e, ...updates } : e));
       saveToLocalStorage({ ...state, events: nextEvents });
@@ -595,14 +690,20 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('events').update(updates).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('events').update(updates).eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase update event error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-UPDATE-EVENT] Erro:', err);
+      set({ events: oldEvents });
+      saveToLocalStorage({ events: oldEvents });
+      toast.error('Erro ao atualizar evento. Alteração revertida.');
     }
   },
 
   deleteEvent: async (id) => {
+    const oldEvents = get().events;
+
     set((state) => {
       const nextEvents = state.events.filter((e) => e.id !== id);
       saveToLocalStorage({ ...state, events: nextEvents });
@@ -613,14 +714,18 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('events').delete().eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('events').delete().eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase delete event error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-DELETE-EVENT] Erro:', err);
+      set({ events: oldEvents });
+      saveToLocalStorage({ events: oldEvents });
+      toast.error('Erro ao excluir evento. Estado restaurado.');
     }
   },
 
-  // FINANCE ROW CRUD
+  // FINANCE ROW CRUD (Safe Update & Delete)
   addFinanceRow: async (rowData) => {
     const newRow: DatabaseRow = {
       id: `row-${Date.now()}`,
@@ -641,13 +746,14 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('database_rows').insert({
+        const { error } = await supabase.from('database_rows').insert({
           id: newRow.id,
           database_id: newRow.database_id,
           properties: newRow.properties,
           position: newRow.position,
           owner_id: user.id
         });
+        if (error) throw error;
       }
     } catch (err) {
       console.error('Supabase add finance row error:', err);
@@ -657,6 +763,8 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
   },
 
   updateFinanceRow: async (id, updates) => {
+    const oldRows = get().financeRows;
+
     set((state) => {
       const nextRows = state.financeRows.map((r) => (r.id === id ? { ...r, ...updates } : r));
       saveToLocalStorage({ ...state, financeRows: nextRows });
@@ -667,14 +775,20 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('database_rows').update(updates).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('database_rows').update(updates).eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase update finance row error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-UPDATE-FINANCE] Erro:', err);
+      set({ financeRows: oldRows });
+      saveToLocalStorage({ financeRows: oldRows });
+      toast.error('Erro ao atualizar lançamento financeiro.');
     }
   },
 
   deleteFinanceRow: async (id) => {
+    const oldRows = get().financeRows;
+
     set((state) => {
       const nextRows = state.financeRows.filter((r) => r.id !== id);
       saveToLocalStorage({ ...state, financeRows: nextRows });
@@ -685,14 +799,18 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('database_rows').delete().eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('database_rows').delete().eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase delete finance row error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-DELETE-FINANCE] Erro:', err);
+      set({ financeRows: oldRows });
+      saveToLocalStorage({ financeRows: oldRows });
+      toast.error('Erro ao excluir lançamento financeiro.');
     }
   },
 
-  // HABITS CRUD
+  // HABITS CRUD (Safe Update & Delete)
   addHabit: async (habitData) => {
     const newH: Habit = {
       id: `h-${Date.now()}`,
@@ -711,13 +829,14 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('habits').insert({
+        const { error } = await supabase.from('habits').insert({
           id: newH.id,
           name: newH.name,
           icon: newH.icon,
           frequency: newH.frequency,
           owner_id: user.id
         });
+        if (error) throw error;
       }
     } catch (err) {
       console.error('Supabase add habit error:', err);
@@ -727,6 +846,8 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
   },
 
   updateHabit: async (id, updates) => {
+    const oldHabits = get().habits;
+
     set((state) => {
       const nextHabits = state.habits.map((h) => (h.id === id ? { ...h, ...updates } : h));
       saveToLocalStorage({ ...state, habits: nextHabits });
@@ -737,14 +858,21 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('habits').update(updates).eq('id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('habits').update(updates).eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase update habit error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-UPDATE-HABIT] Erro:', err);
+      set({ habits: oldHabits });
+      saveToLocalStorage({ habits: oldHabits });
+      toast.error('Erro ao atualizar hábito.');
     }
   },
 
   deleteHabit: async (id) => {
+    const oldHabits = get().habits;
+    const oldLogs = get().habitLogs;
+
     set((state) => {
       const nextHabits = state.habits.filter((h) => h.id !== id);
       const nextLogs = state.habitLogs.filter((l) => l.habit_id !== id);
@@ -756,15 +884,21 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from('habits').delete().eq('id', id).eq('owner_id', user.id);
+        await supabase.from('habit_logs').delete().eq('habit_id', id).eq('owner_id', user.id);
+        const { error } = await supabase.from('habits').delete().eq('id', id).eq('owner_id', user.id);
+        if (error) throw error;
       }
-    } catch (err) {
-      console.error('Supabase delete habit error:', err);
+    } catch (err: any) {
+      console.error('[SAFE-DELETE-HABIT] Erro:', err);
+      set({ habits: oldHabits, habitLogs: oldLogs });
+      saveToLocalStorage({ habits: oldHabits, habitLogs: oldLogs });
+      toast.error('Erro ao excluir hábito.');
     }
   },
 
   toggleHabitLog: async (habitId, dateStr) => {
     const existingLog = get().habitLogs.find((l) => l.habit_id === habitId && l.date === dateStr);
+    const oldLogs = get().habitLogs;
 
     if (existingLog) {
       // Remove
@@ -778,10 +912,13 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
-          await supabase.from('habit_logs').delete().eq('id', existingLog.id).eq('owner_id', user.id);
+          const { error } = await supabase.from('habit_logs').delete().eq('id', existingLog.id).eq('owner_id', user.id);
+          if (error) throw error;
         }
       } catch (err) {
         console.error('Supabase toggle habit log error:', err);
+        set({ habitLogs: oldLogs });
+        saveToLocalStorage({ habitLogs: oldLogs });
       }
     } else {
       // Add
@@ -802,16 +939,19 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
-          await supabase.from('habit_logs').insert({
+          const { error } = await supabase.from('habit_logs').insert({
             id: newLog.id,
             habit_id: habitId,
             date: dateStr,
             completed: true,
             owner_id: user.id
           });
+          if (error) throw error;
         }
       } catch (err) {
         console.error('Supabase insert habit log error:', err);
+        set({ habitLogs: oldLogs });
+        saveToLocalStorage({ habitLogs: oldLogs });
       }
     }
   },
