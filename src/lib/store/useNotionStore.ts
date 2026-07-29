@@ -304,11 +304,27 @@ export const useNotionStore = create<NotionStoreState>((set, get) => ({
           supabase.from('habit_logs').select('*').eq('owner_id', user.id)
         ]);
 
-        if (pagesRes.data && pagesRes.data.length > 0) set({ pages: pagesRes.data });
-        if (eventsRes.data && eventsRes.data.length > 0) set({ events: eventsRes.data });
-        if (rowsRes.data && rowsRes.data.length > 0) set({ financeRows: rowsRes.data });
-        if (habitsRes.data && habitsRes.data.length > 0) set({ habits: habitsRes.data });
-        if (logsRes.data && logsRes.data.length > 0) set({ habitLogs: logsRes.data });
+        const nextPages = pagesRes.data && pagesRes.data.length > 0 ? pagesRes.data : DEFAULT_INITIAL_PAGES;
+        const nextEvents = eventsRes.data || [];
+        const nextRows = rowsRes.data && rowsRes.data.length > 0 ? rowsRes.data : DEFAULT_INITIAL_FINANCE;
+        const nextHabits = habitsRes.data && habitsRes.data.length > 0 ? habitsRes.data : get().habits;
+        const nextLogs = logsRes.data || [];
+
+        set({
+          pages: nextPages,
+          events: nextEvents,
+          financeRows: nextRows,
+          habits: nextHabits,
+          habitLogs: nextLogs
+        });
+
+        saveToLocalStorage({
+          pages: nextPages,
+          events: nextEvents,
+          financeRows: nextRows,
+          habits: nextHabits,
+          habitLogs: nextLogs
+        });
       }
     } catch (err) {
       console.error('Error loading data:', err);
